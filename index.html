@@ -28,59 +28,26 @@
   </header>
 
   <main class="board">
-    <section class="column" id="todo">
+    <section class="column" id="todo" data-status="todo">
       <h2 class="column-title">
         <svg aria-hidden="true" class="icon notebook" viewBox="0 0 40 40"><rect class="page" x="12" y="12" width="18" height="24" rx="2"/><path class="lines" d="M16 19h10M16 24h10M16 29h7"/><rect class="cover" x="12" y="12" width="18" height="24" rx="2"/><path class="spark" d="M31 2l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path class="spark two" d="M12 1l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg>
-        To Do <span class="task-count">(3)</span></h2>
-      <ul class="task-list">
-        <li class="task-card">
-          <h3 class="task-title">Design the home page</h3>
-          <span class="priority priority-high">High</span>
-          <p class="task-due">Due: <time datetime="2026-12-08">8 Dec 2026</time></p>
-        </li>
-        <li class="task-card">
-          <h3 class="task-title">Revise C file handling</h3>
-          <span class="priority priority-medium">Medium</span>
-          <p class="task-due">Due: <time datetime="2026-12-10">10 Dec 2026</time></p>
-        </li>
-        <li class="task-card">
-          <h3 class="task-title">Update LinkedIn profile</h3>
-          <span class="priority priority-low">Low</span>
-          <p class="task-due">Due: <time datetime="2026-12-15">15 Dec 2026</time></p>
-        </li>
-      </ul>
+        To Do <span class="task-count">(0)</span></h2>
+      <ul class="task-list"></ul>
     </section>
 
-    <section class="column" id="in-progress">
+    <section class="column" id="in-progress" data-status="doing">
       <h2 class="column-title">
         <svg aria-hidden="true" class="icon hourglass" viewBox="0 0 40 40"><g class="glass"><polygon class="sand-top" points="12,10 28,10 20,20"/><polygon class="sand-bottom" points="20,20 28,30 12,30"/><path class="frame" d="M10 8h20M10 32h20M12 8c0 6 8 8 8 12s-8 6-8 12M28 8c0 6-8 8-8 12s8 6 8 12"/></g></svg>
-        In Progress <span class="task-count">(2)</span></h2>
-      <ul class="task-list">
-        <li class="task-card">
-          <h3 class="task-title">Build Kanban layout</h3>
-          <span class="priority priority-high">High</span>
-          <p class="task-due">Due: <time datetime="2026-12-06">6 Dec 2026</time></p>
-        </li>
-        <li class="task-card">
-          <h3 class="task-title">Prepare presentation slides</h3>
-          <span class="priority priority-medium">Medium</span>
-          <p class="task-due">Due: <time datetime="2026-12-09">9 Dec 2026</time></p>
-        </li>
-      </ul>
+        In Progress <span class="task-count">(0)</span></h2>
+      <ul class="task-list"></ul>
     </section>
 
-    <section class="column" id="done">
+    <section class="column" id="done" data-status="done">
       <h2 class="column-title">
         <svg aria-hidden="true" class="icon stamp" viewBox="0 0 40 40"><g class="seal"><circle class="ring" cx="20" cy="20" r="17"/><circle class="fill" cx="20" cy="20" r="13"/><path class="tick" d="M13 21l5 5 10-11"/></g></svg>
-        Done <span class="task-count">(1)</span></h2>
-      <ul class="task-list">
-        <li class="task-card">
-          <h3 class="task-title">Set up GitHub repository</h3>
-          <span class="priority priority-low">Low</span>
-          <p class="task-due">Due: <time datetime="2026-12-03">3 Dec 2026</time></p>
-        </li>
-      </ul>
+        Done <span class="task-count">(0)</span></h2>
+      <ul class="task-list"></ul>
     </section>
-  </main>
+  </main> 
 </body>
 </html>

@@ -127,7 +127,7 @@ body { min-height: 100vh; background: linear-gradient(135deg, #eef2ff, #fdf2f8);
 .task-actions button { padding: 0.3rem 0.7rem; border: none; border-radius: 999px; font-weight: 600; cursor: pointer; }
 .task-actions .move-btn { background: #e0e7ff; color: #3730a3; }
 .task-actions .delete-btn { background: #fee2e2; color: #991b1b; }
-#done .move-btn { display: none; }
+
 
 /* Animated icons */
 .column-title { display: flex; align-items: center; gap: .5rem; }
@@ -206,3 +206,8 @@ body { min-height: 100vh; background: linear-gradient(135deg, #eef2ff, #fdf2f8);
 
 /* Done stamp text par na chadhe */
 .icon.stamp { margin-right: 0.5rem; }
+
+
+.task-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
+.edit-input { width: 100%; font: inherit; font-weight: 700; padding: 0.2rem 0.4rem; border: 2px solid #7c3aed; border-radius: 6px; }
+.task-title { cursor: text; }
