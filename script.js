@@ -1,13 +1,34 @@
 // ===== 1. Data: yehi single source of truth hai =====
 const STATUSES = ['todo', 'doing', 'done'];
-
-let tasks = [
+const STORAGE_KEY = 'taskflow-tasks';
+const sampleTasks = [
   { id: 1, title: 'Design the home page',        priority: 'high',   status: 'todo',  note: '', due: '2026-12-15' },
   { id: 2, title: 'Revise C file handling',      priority: 'medium', status: 'todo',  note: 'pointers dobara dekhne hain', due: '2026-12-17' },
   { id: 3, title: 'Build Kanban layout',         priority: 'high',   status: 'doing', note: '', due: '2026-12-13' },
   { id: 4, title: 'Prepare presentation slides', priority: 'medium', status: 'doing', note: '', due: '2026-12-16' },
   { id: 5, title: 'Set up GitHub repository',    priority: 'low',    status: 'done',  note: '', due: '2026-12-03' },
 ];
+
+// Saved tasks load karo, na ho to sample tasks use karo
+function loadTasks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (Array.isArray(saved)) return saved;
+  } catch (error) {
+    // kharab data ho to ignore karo
+  }
+  return sampleTasks;
+}
+
+function saveTasks() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  } catch (error) {
+    // storage band ho to bhi app chalta rahe
+  }
+}
+
+let tasks = loadTasks();
 
 const form = document.querySelector('#task-form');
 const titleInput = document.querySelector('#task-input');
@@ -74,6 +95,7 @@ function render() {
     columnTasks.forEach(task => list.append(createCard(task)));
     column.querySelector('.task-count').textContent = `(${columnTasks.length})`;
   });
+  saveTasks();
 }
 
 // ===== 4. Add task =====
