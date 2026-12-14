@@ -1,6 +1,8 @@
 // ===== 1. Data: yehi single source of truth hai =====
 const STATUSES = ['todo', 'doing', 'done'];
+
 const STORAGE_KEY = 'taskflow-tasks';
+
 const sampleTasks = [
   { id: 1, title: 'Design the home page',        priority: 'high',   status: 'todo',  note: '', due: '2026-12-15' },
   { id: 2, title: 'Revise C file handling',      priority: 'medium', status: 'todo',  note: 'pointers dobara dekhne hain', due: '2026-12-17' },
@@ -43,6 +45,19 @@ function formatDate(iso) {
   return new Date(iso + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+// Aaj ki date "YYYY-MM-DD" form mein (apne timezone ke hisaab se)
+function todayISO() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+// Due date nikal gayi aur task Done nahi hai to overdue
+function isOverdue(task) {
+  return Boolean(task.due) && task.status !== 'done' && task.due < todayISO();
+}
+
 function createCard(task) {
   const index = STATUSES.indexOf(task.status);
   const card = document.createElement('li');
@@ -59,6 +74,14 @@ function createCard(task) {
   badge.textContent = task.priority[0].toUpperCase() + task.priority.slice(1);
 
   card.append(title, badge);
+
+  if (isOverdue(task)) {
+    card.classList.add('overdue');
+    const warning = document.createElement('span');
+    warning.className = 'overdue-badge';
+    warning.textContent = '⚠ Overdue';
+    card.append(warning);
+  }
 
   if (task.note) {
     const note = document.createElement('p');
@@ -204,4 +227,27 @@ document.querySelectorAll('.column').forEach(column => {
   });
 });
 
+// ===== 8. Dark mode =====
+const themeButton = document.querySelector('#theme-toggle');
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeButton.textContent = theme === 'dark' ? '☀️' : '🌙';
+}
+
+function getSavedTheme() {
+  try {
+    const saved = localStorage.getItem('taskflow-theme');
+    if (saved) return saved;
+  } catch (error) {}
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+themeButton.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try { localStorage.setItem('taskflow-theme', next); } catch (error) {}
+});
+
+applyTheme(getSavedTheme());
 render();
