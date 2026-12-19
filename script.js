@@ -3,23 +3,19 @@ const STATUSES = ['todo', 'doing', 'done'];
 
 const STORAGE_KEY = 'taskflow-tasks';
 
-const sampleTasks = [
-  { id: 1, title: 'Design the home page',        priority: 'high',   status: 'todo',  note: '', due: '2026-12-15' },
-  { id: 2, title: 'Revise C file handling',      priority: 'medium', status: 'todo',  note: 'pointers dobara dekhne hain', due: '2026-12-17' },
-  { id: 3, title: 'Build Kanban layout',         priority: 'high',   status: 'doing', note: '', due: '2026-12-13' },
-  { id: 4, title: 'Prepare presentation slides', priority: 'medium', status: 'doing', note: '', due: '2026-12-16' },
-  { id: 5, title: 'Set up GitHub repository',    priority: 'low',    status: 'done',  note: '', due: '2026-12-03' },
-];
-
-// Saved tasks load karo, na ho to sample tasks use karo
+// Saved tasks load karo. Kuch saved na ho ya data kharab ho to khali array
 function loadTasks() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(saved)) return saved;
+    if (Array.isArray(saved)) {
+      return saved.filter(task =>
+        task && typeof task.title === 'string' && STATUSES.includes(task.status)
+      );
+    }
   } catch (error) {
     // kharab data ho to ignore karo
   }
-  return sampleTasks;
+  return [];
 }
 
 function saveTasks() {
@@ -38,6 +34,15 @@ const prioritySelect = document.querySelector('#task-priority');
 const noteInput = document.querySelector('#task-note');
 const dateInput = document.querySelector('#task-date');
 const board = document.querySelector('.board');
+const searchInput = document.querySelector('#search-input');
+const priorityFilterSelect = document.querySelector('#filter-priority');
+const importBtn = document.querySelector('#import-btn');
+const clearBtn = document.querySelector('#clear-btn');
+const statusText = document.querySelector('#status');
+
+// Search aur filter ki values (ye sirf dikhane ke liye hain, saved data nahi badalte)
+let searchText = '';
+let priorityFilter = 'all';
 
 // ===== 2. Ek card banana (data -> HTML) =====
 function formatDate(iso) {
@@ -108,14 +113,30 @@ function createCard(task) {
 }
 
 // ===== 3. render(): data se poora board dobara banata hai =====
+function matchesFilters(task) {
+  return task.title.toLowerCase().includes(searchText) &&
+    (priorityFilter === 'all' || task.priority === priorityFilter);
+}
+
+function filtersActive() {
+  return searchText !== '' || priorityFilter !== 'all';
+}
+
 function render() {
   document.querySelectorAll('.column').forEach(column => {
     const status = column.dataset.status;
     const list = column.querySelector('.task-list');
-    const columnTasks = tasks.filter(task => task.status === status);
+    const columnTasks = tasks.filter(task => task.status === status && matchesFilters(task));
 
     list.innerHTML = '';
     columnTasks.forEach(task => list.append(createCard(task)));
+    if (columnTasks.length === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'empty-msg';
+      empty.textContent = tasks.length === 0 ? 'No tasks yet'
+        : filtersActive() ? 'No matching tasks' : 'Nothing here yet';
+      list.append(empty);
+    }
     column.querySelector('.task-count').textContent = `(${columnTasks.length})`;
   });
   saveTasks();
@@ -139,6 +160,11 @@ form.addEventListener('submit', event => {
   });
   form.reset();
   prioritySelect.value = 'medium';
+  // Naya task dikhe, isliye search aur filter saaf karo
+  searchText = '';
+  priorityFilter = 'all';
+  searchInput.value = '';
+  priorityFilterSelect.value = 'all';
   render();
 });
 
@@ -223,11 +249,71 @@ document.querySelectorAll('.column').forEach(column => {
     event.preventDefault();
     const task = tasks.find(t => t.id === draggedId);
     if (task) task.status = column.dataset.status;
+    // render() card ko naya bana deta hai, isliye dragend nahi chalta: yahin saaf karo
+    draggedId = null;
+    document.querySelectorAll('.drag-over, .dragging').forEach(el => el.classList.remove('drag-over', 'dragging'));
     render();
   });
 });
 
-// ===== 8. Dark mode =====
+// ===== 8. Week 3: search, filter, import, clear =====
+function setStatus(message, isError = false) {
+  statusText.textContent = message;
+  statusText.classList.toggle('status-error', isError);
+}
+
+searchInput.addEventListener('input', () => {
+  searchText = searchInput.value.trim().toLowerCase();
+  render();
+});
+
+priorityFilterSelect.addEventListener('change', () => {
+  priorityFilter = priorityFilterSelect.value;
+  render();
+});
+
+async function importTasks() {
+  importBtn.disabled = true;
+  importBtn.textContent = 'Importing...';
+  setStatus('');
+  try {
+    const response = await fetch('https://jsonplaceholder.typicode.com/todos?_limit=5');
+    if (!response.ok) throw new Error(`Server error ${response.status}`);
+    const items = await response.json();
+
+    const imported = items.map((item, i) => ({
+      id: Date.now() + i,                         // har task ka alag id
+      title: String(item.title),
+      priority: 'medium',
+      status: item.completed ? 'done' : 'todo',
+      note: '',
+      due: '',
+    }));
+    tasks.push(...imported);
+    render();
+    setStatus(`${imported.length} tasks imported ✅`);
+  } catch (error) {
+    setStatus('Import nahi ho paya. Internet check karke dobara try karein.', true);
+  } finally {
+    importBtn.disabled = false;
+    importBtn.textContent = 'Import sample tasks';
+  }
+}
+
+importBtn.addEventListener('click', importTasks);
+
+clearBtn.addEventListener('click', () => {
+  if (tasks.length === 0) {
+    setStatus('Board pehle se khali hai.');
+    return;
+  }
+  if (!confirm('Poora board saaf karna hai? Saare tasks delete ho jayenge.')) return;
+  tasks = [];
+  render();
+  setStatus('Board saaf ho gaya.');
+});
+
+// ===== 9. Dark mode =====
 const themeButton = document.querySelector('#theme-toggle');
 
 function applyTheme(theme) {

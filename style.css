@@ -229,3 +229,32 @@ body { min-height: 100vh; background: linear-gradient(135deg, #eef2ff, #fdf2f8);
 [data-theme="dark"] .task-actions .delete-btn { background: #5a2530; color: #ffc2c2; }
 [data-theme="dark"] .task-card.overdue .task-due { color: #ff8a8a; }
 [data-theme="dark"] .edit-input { background: #1b1933; color: var(--text); }
+
+/* Week 3: toolbar (search, filter, import, clear) */
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;
+  padding: 1.25rem 1.5rem 0;
+}
+.toolbar input, .toolbar select {
+  font: inherit; padding: 0.55rem 0.75rem; border-radius: 6px;
+  border: 1px solid #d6d3f0; background: #fff; color: #1c2536;
+}
+.toolbar input[type="search"] { flex: 1 1 240px; min-width: 0; }
+.toolbar button {
+  font: inherit; font-weight: 600; padding: 0.55rem 1rem;
+  border: none; border-radius: 6px; cursor: pointer;
+}
+#import-btn { background: #6d28d9; color: #fff; }
+#import-btn:hover:not(:disabled) { background: #5b21b6; }
+#clear-btn { background: #fee2e2; color: #991b1b; }
+#clear-btn:hover { background: #fecaca; }
+.toolbar button:disabled { opacity: 0.6; cursor: wait; }
+.status-text { font-size: 0.9rem; color: var(--muted); }
+.status-text.status-error { color: #dc2626; font-weight: 600; }
+.empty-msg { padding: 0.75rem; text-align: center; font-size: 0.9rem; color: var(--muted); }
+
+[data-theme="dark"] .toolbar input,
+[data-theme="dark"] .toolbar select { background: #1b1933; color: var(--text); border-color: #3a3660; }
+[data-theme="dark"] #import-btn { background: #7c3aed; }
+[data-theme="dark"] #clear-btn { background: #5a2530; color: #ffc2c2; }
+[data-theme="dark"] .status-text.status-error { color: #ff8a8a; }
